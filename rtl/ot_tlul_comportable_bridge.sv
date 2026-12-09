@@ -20,6 +20,7 @@ module ot_tlul_comportable_bridge #(
   output logic [N_ALERTS-1:0] alert_tx_n,
   input  logic [N_ALERTS-1:0] alert_ack
 );
+  localparam logic [DW-1:0] FAULT_MAGIC = DW'(32'hDEAD_FA17);
   logic                regwen_q;
   logic [DW-1:0]       ctrl_q;
   logic [N_ALERTS-1:0] alert_q;
@@ -47,7 +48,7 @@ module ot_tlul_comportable_bridge #(
         if (!intg_ok) begin
           tl_d_error <= 1'b1;
           alert_q    <= {N_ALERTS{1'b1}};
-          tl_d_data  <= {{(DW-32){1'b0}}, 32'hDEAD_FA17};
+          tl_d_data  <= FAULT_MAGIC;
         end else if (tl_a_opcode == 3'd0) begin
           if (tl_a_addr[7:0] == 8'h00) begin
             regwen_q <= regwen_q & tl_a_data[0];
